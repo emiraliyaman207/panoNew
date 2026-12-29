@@ -937,7 +937,7 @@ html.acil .stage{padding-top:4.6rem}
 html.acil .clock{font-size:5.8rem}
 </style>
 <style>
-/* ===== Düzenleme aracı ===== */
+/* ===== Düzenleme aracı · sadeleştirilmiş yönetim bakımı ===== */
 #ed-bar,#ed-dlg,#ed-ayarlar,#ed-rozet{font:14px/1.4 Montserrat,Arial,sans-serif;color:#f3ecdd}
 #ed-bar{display:none;position:fixed;top:0;left:0;right:0;z-index:30;background:#0e1527;border-bottom:1px solid rgba(236,199,127,.35);box-shadow:0 6px 24px rgba(0,0,0,.4)}
 html.duzen #ed-bar{display:block}
@@ -1002,6 +1002,18 @@ html.ed-ayar #dy{display:none}
 .ed-grid label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#cfc6b4}
 .ed-grid .ed-sw{flex-direction:row;align-items:center;grid-column:1/-1}
 .ed-not{font-size:12.5px;color:#a9b0c4;margin-top:8px}
+/* Yönetim paneli bakım: daha sade gezinme ve küçük ekran uyumu */
+.ed-tabs{flex-wrap:wrap}
+.ed-tabs button{white-space:nowrap}
+.ed-card{min-height:68px}
+.ed-card small{font-size:11px;color:#a9b0c4;font-weight:500;letter-spacing:0;text-transform:none}
+.ed-summary{display:flex;gap:8px;flex-wrap:wrap;width:100%;padding:2px 0 4px}
+.ed-summary span{font-size:12px;color:#cfc6b4;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);border-radius:999px;padding:5px 10px}
+.ed-summary b{color:#ecc77f;margin-right:4px}
+#ana-track{position:fixed;left:0;right:0;bottom:0;height:4px;z-index:8;background:rgba(255,255,255,.16);pointer-events:none;display:none}
+#ana-track i{display:block;width:100%;height:100%;background:#d7b56d;transform:scaleX(0);transform-origin:left center}
+html.ana-sure #ana-track{display:block}
+@media(max-width:760px){.ed-r1{align-items:flex-start;flex-wrap:wrap;gap:8px}.ed-tabs{order:0;width:100%}.ed-tabs button{flex:1;padding:8px 6px!important;font-size:12px!important}.ed-act{width:100%;flex-wrap:wrap}.ed-act button{flex:1}.ed-r2{padding-left:8px;padding-right:8px}.ed-grid{grid-template-columns:1fr}}
 /* pencere */
 #ed-dlg{position:fixed;top:0;left:0;right:0;bottom:0;z-index:40;background:rgba(5,8,18,.6);display:flex;align-items:center;justify-content:center;padding:20px}
 #ed-dlg[hidden]{display:none}
@@ -1635,6 +1647,9 @@ dy.innerHTML='<div class="ds"><div class="bar"><div class="lg"><img class="l1" s
  '<div class="chip gl"><i></i><span class="kn"></span><b class="cn"></b></div><div class="nw"><div class="wxc"></div><div class="nx"></div><div class="ck"></div></div></div>'+
  '<div class="view"></div><div class="foot"><div class="dots"></div><div class="track"><i></i></div><div class="nlb"></div><button type="button" class="ileri" title="Sonraki sayfa">İleri ▶</button></div></div>';
 document.body.appendChild(dy);if(!A.sureCubugu)dy.classList.add("nosc");
+var anaTrack=document.createElement("div");anaTrack.id="ana-track";anaTrack.setAttribute("aria-hidden","true");anaTrack.innerHTML="<i></i>";document.body.appendChild(anaTrack);
+function sureCubuguUygula(){root.classList.toggle("ana-sure",A.sureCubugu!==false);dy.classList.toggle("nosc",A.sureCubugu===false)}
+sureCubuguUygula();
 dy.querySelector(".ileri").onclick=function(e){e.stopPropagation();this.blur();next()};
 var tk=document.createElement("div");tk.id="ticker";tk.innerHTML='<b>ACİL</b><div class="tk"><span></span></div>';document.body.appendChild(tk);
 var view=dy.querySelector(".view"),q=function(s){return dy.querySelector(s)};
@@ -1702,7 +1717,7 @@ function arkaKaydir(sl){var k=sl.querySelector(".arka-p"),m=sl.querySelector(".a
 function show(p){
   pos=p;var it=seq[pos],sls=view.querySelectorAll(".sl");clearTimeout(timer);
   if(curVid){try{curVid.pause()}catch(e){}curVid=null}
-  if(it==="ana"){dy.classList.remove("on");root.classList.remove("dyon");var S=anaSure();dur=(S.h+S.t)*1000;window.ANA_T0=Date.now();window.ANA_TEK=seq.length<2;if(window.ANA_CIZ)ANA_CIZ()}
+  if(it==="ana"){dy.classList.remove("on");root.classList.remove("dyon");var S=anaSure();dur=(S.h+S.t)*1000;window.ANA_T0=Date.now();window.ANA_TEK=seq.length<2;if(window.ANA_CIZ)ANA_CIZ();var ap=anaTrack.querySelector("i");if(ap)ap.style.transform="scaleX(0)"}
   else{dy.classList.add("on");root.classList.add("dyon");[].forEach.call(sls,function(s,k){s.classList.toggle("on",k===it)});
     var x=items[it];q(".kn").textContent=AD[x.t];q(".chip").classList.toggle("red",x.t==="acil");
     var n=items.length;q(".cn").textContent=n>1?(it+1)+" / "+n:"";
@@ -1743,6 +1758,7 @@ function ilerle(){if(window.HAFIF)setTimeout(prog,500);else requestAnimationFram
   function prog(){var i=q(".track i");if(curVid&&curVid.duration){var r=Math.max(0,curVid.duration-curVid.currentTime),sp=curVid.parentNode.parentNode.querySelector(".rem span");
     if(sp)sp.textContent=(r/60|0)+":"+p2(Math.ceil(r)%60);i.style.transform="scaleX("+(curVid.currentTime/curVid.duration)+")"}
   else if(dur&&seq.length>1)i.style.transform="scaleX("+Math.min(1,(Date.now()-t0)/dur)+")";else i.style.transform="scaleX(1)";
+  var ap=anaTrack&&anaTrack.querySelector("i");if(ap){var anaAktif=seq[pos]==="ana";anaTrack.style.display=(A.sureCubugu!==false&&anaAktif&&seq.length>1)?"block":"none";ap.style.transform="scaleX("+(anaAktif&&dur?Math.min(1,(Date.now()-t0)/dur):0)+")"}
   ilerle()}
 
 // önizleme kısayolları: N sonraki · A acil aç/kapat · M mod değiştir
@@ -1787,7 +1803,7 @@ function durum(t,c){var d=$("#ed-durum");if(d){d.textContent=t;d.className=c||""
 /* ---------- arayüz iskeleti ---------- */
 var bar=document.createElement("div");bar.id="ed-bar";
 bar.innerHTML='<div class="ed-r1"><div class="ed-tabs" role="tablist">'+
- '<button data-tab="gunluk">Günlük</button><button data-tab="duyuru">Duyurular</button><button data-tab="ayar">Ayarlar</button></div>'+
+ '<button data-tab="gunluk">Günlük içerik</button><button data-tab="duyuru">Duyurular</button><button data-tab="ayar">Yayın ve ekran</button></div>'+
  '<div id="ed-durum"></div><div class="ed-act"><button id="ed-geri" class="ed-ghost">Taslağı sil</button><button id="ed-onizle" class="ed-ghost">Önizle</button><button id="ed-indir" class="ed-ghost" title="index.html dosyasını indirilenlere kaydeder">İndir</button><button id="ed-kaydet" class="ed-main">💾 Kaydet</button></div></div>'+
  '<div class="ed-r2" id="ed-r2"></div>';
 var dlg=document.createElement("div");dlg.id="ed-dlg";dlg.hidden=true;
@@ -1854,8 +1870,12 @@ function tarihInput(s){var m=/(\d{1,2})\.(\d{1,2})\.(\d{4})(?:\s+(\d{1,2}):(\d{2
 function tarihGeri(v){var m=/(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(v||"");return m?m[3]+"."+m[2]+"."+m[1]+" "+m[4]+":"+m[5]:""}
 function duyuruAc(){sbSec=-1;if(!DY.liste.length)yeniDuyuru("Metin");sec=Math.min(sec,DY.liste.length-1);listeCiz();goster()}
 function listeCiz(){var r2=$("#ed-r2");
-  r2.innerHTML='<div class="ed-lr"><div class="ed-list">'+DY.liste.map(function(d,i){var t=DUYURU_EKRANI.tur(d);
-    return '<button class="ed-card'+(i===sec?" on":"")+(d.aktif?"":" kapali")+(t==="acil"?" acil":"")+'" data-i="'+i+'"><b>'+esc(d.tur||"Metin")+(d.aktif?"":" · kapalı")+'</b><span>'+esc(d.baslik||"(başlıksız)")+'</span></button>'}).join("")+'</div>'+
+  var now=new Date(),aktif=0,zamanli=0,pasif=0;
+  DY.liste.forEach(function(d){var b=tarihInput(d.baslangic),e=tarihInput(d.bitis),bas=b?new Date(b):null,bit=e?new Date(e):null;
+    if(!d.aktif)pasif++;else if(bas&&bas>now)zamanli++;else if(bit&&bit<now)pasif++;else aktif++});
+  r2.innerHTML='<div class="ed-summary"><span><b>'+DY.liste.length+'</b> toplam içerik</span><span><b>'+aktif+'</b> yayında</span><span><b>'+zamanli+'</b> zamanlandı</span><span><b>'+pasif+'</b> pasif / süresi dolmuş</span></div><div class="ed-lr"><div class="ed-list">'+DY.liste.map(function(d,i){var t=DUYURU_EKRANI.tur(d),dur=d.sure||DY.ayarlar.duyuruSuresi||12,st=d.aktif?"Yayında":"Pasif";
+    var b=tarihInput(d.baslangic),e=tarihInput(d.bitis),now2=new Date();if(d.aktif&&b&&new Date(b)>now2)st="Zamanlandı";else if(d.aktif&&e&&new Date(e)<now2)st="Süresi doldu";
+    return '<button class="ed-card'+(i===sec?" on":"")+(d.aktif?"":" kapali")+(t==="acil"?" acil":"")+'" data-i="'+i+'"><b>'+esc(d.tur||"Metin")+'</b><span>'+esc(d.baslik||"(başlıksız)")+'</span><small>'+st+' · '+(t==="video"?"Video süresi":dur+" sn gösterim")+'</small></button>'}).join("")+'</div>'+
     '<div class="ed-yeni"><button class="ed-main" id="ed-ekle">+ Yeni duyuru ▾</button><div class="ed-menu ed-mega" hidden><small>Hazır şablonlar</small><div class="ed-gr">'+
     [["Program","Günlük program","Üç sütunlu günlük çizelge"],["Metin","Metin","Başlık, açıklama, bilgi kutucukları"],["Görsel","Görsel","Tam ekran fotoğraf"],["Görsel+metin","Görsel + metin","Fotoğraf ve yazı yan yana"],["Video","Video","Dosya veya YouTube"],["Geri sayım","Geri sayım","Etkinliğe kalan süre"],["Acil","Acil","Kırmızı uyarı, ana sayfada şerit"]].map(function(t){return '<button data-yeni="'+t[0]+'"><b>'+t[1]+'</b><span>'+t[2]+'</span></button>'}).join("")+
     '</div><hr><small>Kendin tasarla</small><button class="ed-serbest" data-yeni="Serbest"><b>✎ Serbest sayfa</b><span>Boş tuval: yazı, fotoğraf, panel, canlı saat/hava — sürükle, renk ve yazı tipi seç</span></button></div></div></div>'+
@@ -1985,11 +2005,49 @@ function dosyaSec(video){if(!video){dosyaAc(false);return}
       var d=DY.liste[sec];d.ornek=false;d.dosya="yt:"+id;temizle();kaydet();goster();durum("YouTube videosu eklendi","ok")}],
     ["Bilgisayardan dosya seç",function(){dosyaAc(true)}],["Vazgeç"]])}
 function medyaKoy(url){var d=DY.liste[sec],id="m"+Date.now().toString(36);d.ornek=false;DY.medya[id]=url;if(sbHedef){sbHedef.dosya="medya:"+id;sbHedef=null}else d.dosya="medya:"+id;temizle();kaydet();goster()}
-function fotoAl(f){durum("Fotoğraf hazırlanıyor…");var u=URL.createObjectURL(f),im=new Image();
-  im.onload=function(){var s=Math.min(1,1920/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);
-    var x=c.getContext("2d");x.fillStyle="#0b1224";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
-    medyaKoy(c.toDataURL("image/jpeg",.86));durum("Fotoğraf eklendi ("+c.width+"×"+c.height+")","ok")};
-  im.onerror=function(){URL.revokeObjectURL(u);pencere("Bu fotoğraf açılamadı","<p>Bu biçim bu tarayıcıda açılamıyor. iPhone fotoğrafı (HEIC) ise telefonda <b>Ayarlar → Kamera → Formatlar → En Uyumlu</b> seçip tekrar çekin, ya da fotoğrafı ekran görüntüsü alarak veya JPEG olarak kaydedip ekleyin.</p>")};im.src=u}
+function heicKutuphaneYukle(){
+  return new Promise(function(resolve,reject){
+    if(window.heic2any){resolve(window.heic2any);return}
+    var eski=document.querySelector('script[data-heic-donusturucu]');
+    function tamam(){if(window.heic2any)resolve(window.heic2any);else reject(new Error("HEIC dönüştürücü yüklenemedi"))}
+    if(eski){eski.addEventListener("load",tamam,{once:true});eski.addEventListener("error",function(){reject(new Error("HEIC kütüphanesi yüklenemedi"))},{once:true});return}
+    var sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js";sc.async=true;sc.dataset.heicDonusturucu="1";
+    sc.onload=tamam;sc.onerror=function(){reject(new Error("HEIC kütüphanesi yüklenemedi"))};document.head.appendChild(sc)
+  })
+}
+function fotoAl(f){
+  if(!f)return;
+  var tur=String(f.type||"").toLowerCase(),ad=String(f.name||"").toLowerCase();
+  var heic=/heic|heif/.test(tur)||/\.(heic|heif)$/.test(ad);
+  if(tur&&!/^image\//.test(tur)&&!heic){pencere("Geçersiz dosya","<p>Lütfen JPG, PNG, WEBP veya iPhone HEIC fotoğrafı seçin.</p>");return}
+  if(f.size>40*1048576){pencere("Fotoğraf çok büyük","<p>Seçtiğiniz fotoğraf 40 MB’dan büyük. Lütfen daha küçük bir fotoğraf seçin.</p>");return}
+  durum(heic?"iPhone fotoğrafı dönüştürülüyor…":"Fotoğraf hazırlanıyor…");
+  function resmiIsle(src){return new Promise(function(resolve,reject){
+    function kaydet(ob,w,h){try{
+      if(!w||!h)throw new Error("Görsel boyutları okunamadı");
+      var oran=Math.min(1,1920/Math.max(w,h)),c=document.createElement("canvas");
+      c.width=Math.max(1,Math.round(w*oran));c.height=Math.max(1,Math.round(h*oran));
+      var ctx=c.getContext("2d");if(!ctx)throw new Error("Canvas kullanılamıyor");
+      ctx.fillStyle="#0b1224";ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(ob,0,0,c.width,c.height);
+      var sonuc=c.toDataURL("image/jpeg",.84);if(!sonuc||sonuc==="data:,"||sonuc.length<100)throw new Error("JPEG dönüştürme başarısız");
+      resolve({data:sonuc,w:c.width,h:c.height});
+    }catch(e){reject(e)} }
+    if(typeof createImageBitmap==="function"){
+      createImageBitmap(src).then(function(b){kaydet(b,b.width,b.height);if(b.close)b.close()}).catch(function(){
+        var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){kaydet(im,im.naturalWidth,im.naturalHeight)};im.onerror=function(){reject(new Error("Tarayıcı görseli çözemedi"))};im.src=r.result};r.onerror=function(){reject(new Error("Dosya okunamadı"))};r.readAsDataURL(src)
+      });
+    }else{
+      var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){kaydet(im,im.naturalWidth,im.naturalHeight)};im.onerror=function(){reject(new Error("Tarayıcı görseli çözemedi"))};im.src=r.result};r.onerror=function(){reject(new Error("Dosya okunamadı"))};r.readAsDataURL(src)
+    }
+  })}
+  var hazir=Promise.resolve(f);
+  if(heic){hazir=heicKutuphaneYukle().then(function(donustur){return donustur({blob:f,toType:"image/jpeg",quality:.88}).then(function(x){return Array.isArray(x)?x[0]:x})})}
+  hazir.then(resmiIsle).then(function(r){medyaKoy(r.data);durum("Fotoğraf eklendi ("+r.w+"×"+r.h+")","ok")}).catch(function(err){
+    console.error("Duyuru fotoğraf yükleme hatası:",err);
+    var mesaj=heic?"iPhone HEIC fotoğrafı dönüştürülemedi. İnternet bağlantısını kontrol edip tekrar deneyin veya JPG olarak dışa aktarın.":"Fotoğraf okunamadı ya da tarayıcı tarafından desteklenmiyor. JPG, PNG veya WEBP dosyasıyla tekrar deneyin.";
+    pencere("Bu fotoğraf açılamadı","<p>"+mesaj+"</p>");durum("Fotoğraf yüklenemedi","hata")
+  })
+}
 var VIDEO_MAX_MB=75; /* video yükleme sınırı (MB) */
 function videoAl(f){if(f.size>VIDEO_MAX_MB*1048576){pencere("Video çok büyük","<p>Bu video "+(f.size/1048576|0)+" MB. Sayfa dosyasının içine konacağı için en fazla "+VIDEO_MAX_MB+" MB olmalı. Videoyu kısaltın ya da telefonda daha düşük kalitede (720p) dışa aktarın.</p>");return}
   durum("Video kontrol ediliyor…");var u=URL.createObjectURL(f),v=document.createElement("video"),ok=false;v.muted=true;v.preload="auto";
@@ -2003,17 +2061,17 @@ function ayarAc(){$("#ed-r2").innerHTML='<span class="ed-ip">Duyuruların nasıl
   var A=DY.ayarlar,m=(A.mod||"Döngü"),box=document.createElement("div");box.id="ed-ayarlar";
   box.innerHTML='<h2>Ayarlar</h2>'+
    '<fieldset><legend>Duyurular</legend><div class="ed-seg">'+["Döngü","Sadece duyurular","Kapalı"].map(function(x){return '<label><input type="radio" name="ed-mod" value="'+x+'"'+(x===m?" checked":"")+'><span>'+x+'</span></label>'}).join("")+'</div>'+
-   '<p class="ed-not">Döngü: ana sayfa ve duyurular sırayla döner. Sadece duyurular: ana sayfa gösterilmez. Kapalı: yalnızca ana sayfa; acil duyuru yine görünür.</p></fieldset>'+
+   '<p class="ed-not">Döngü: ana sayfa ve duyurular sırayla döner. Sadece duyurular: ana sayfa gösterilmez. Kapalı: yalnızca ana sayfa; acil duyuru yine görünür. Süre ve ilerleme çubuğu ayarları aşağıda birlikte yönetilir.</p></fieldset>'+
    '<div class="ed-grid"><label>Hadis-i Şerif süresi (sn)<input type="number" id="ea-ana" min="10" max="600" value="'+(A.hadisSuresi||30)+'"></label>'+
    '<label>Her duyurunun süresi (sn)<input type="number" id="ea-dsn" min="3" max="120" value="'+(A.duyuruSuresi||12)+'"></label>'+
-   '<label class="ed-sw"><input type="checkbox" id="ea-sc"'+(A.sureCubugu?" checked":"")+'> Duyuruların altında akan süre çubuğunu göster</label>'+
+   '<label class="ed-sw"><input type="checkbox" id="ea-sc"'+(A.sureCubugu?" checked":"")+'> Ana sayfa ve duyurularda süre çubuğunu göster</label>'+
    '<label class="ed-sw"><input type="checkbox" id="ea-vk"'+(A.vakitKorumasi!==false?" checked":"")+'> Vakit koruması: vakitten 10 dk önce – 20 dk sonra yalnızca ana sayfa</label>'+
    '<label>Hicri tarih düzeltmesi (gün)<input type="number" id="ea-hic" min="-2" max="2" value="'+(+PIN.hicriDuzeltme||0)+'"></label>'+
    '<label>Ekran ölçeği (%) · TV kenarları kesiyorsa 95 yapın<input type="number" id="ea-olc" min="50" max="100" value="'+Math.min(100,PIN.scale||100)+'"></label></div>';
   document.body.appendChild(box);
   $$("[name=ed-mod]",box).forEach(function(r){r.onchange=function(){A.mod=r.value;kaydet()}});
   $("#ea-ana").oninput=function(){A.hadisSuresi=+this.value||30;kaydet()};$("#ea-dsn").oninput=function(){A.duyuruSuresi=+this.value||12;kaydet()};
-  $("#ea-sc").onchange=function(){A.sureCubugu=this.checked;$("#dy").classList.toggle("nosc",!this.checked);kaydet()};$("#ea-vk").onchange=function(){A.vakitKorumasi=this.checked;kaydet()};$("#ea-hic").oninput=function(){PIN.hicriDuzeltme=+this.value||0;kaydet()};
+  $("#ea-sc").onchange=function(){A.sureCubugu=this.checked;sureCubuguUygula();kaydet()};$("#ea-vk").onchange=function(){A.vakitKorumasi=this.checked;kaydet()};$("#ea-hic").oninput=function(){PIN.hicriDuzeltme=+this.value||0;kaydet()};
   $("#ea-olc").oninput=function(){PIN.scale=Math.max(50,Math.min(100,+this.value||100));try{localStorage.removeItem("kervansaray-scale")}catch(e){}kaydet()}}
 
 /* ---------- YAYIN DOSYASI ---------- */
@@ -2281,7 +2339,7 @@ window.arKarsilastir=function(kaynak,ekran){
   bosalt();
   return {html:out,msg:fark?fark+" karakter farklı. Kırmızı: yalnızca ekrandaki metinde. Yeşil: yalnızca kaynakta.":"Metinler harf ve harekeleriyle aynı."};
 };
-var TAB=[["isim","İsimler"],["hadis","Hadis"],["vakit","Vakitler"],["duyuru","Duyurular"],["ayar","Ayarlar"]];
+var TAB=[["isim","Günlük içerik"],["hadis","Hadis"],["vakit","Vakitler"],["duyuru","Duyurular"],["ayar","Ekran ve yayın"]];
 function mesaj(t){if(q("vzm"))q("vzm").textContent=t}
 /* yazılıp henüz kaydedilmemiş alan varsa o sekmenin kendi Kaydet düğmesine basılır */
 function alanKaydet(){var b=kirli&&q("vz")&&q("vz").querySelector("#ck-k,#hd-k");kirli=false;if(b){b.click();return true}return false}
@@ -2337,7 +2395,7 @@ function ayarlar(){
   v.innerHTML='<h3>Ekran</h3><div class="kp-sira"><button id="kp-kucult">− Küçült</button><button id="kp-buyut">+ Büyüt</button><button id="kp-tam">⛶ Tam ekran</button><button id="kp-foto">'+h(f.textContent)+'</button><button id="kp-hafif">'+h(t.textContent)+'</button><button id="kp-atm">☁ Atmosfer önizleme</button></div>'+
    '<h3>Otomatik</h3><label><input type="checkbox" id="kp-oto"'+(P.otoTam!==false?" checked":"")+'> Otomatik tam ekran (açılıştan 3 sn sonra)</label><label><input type="checkbox" id="kp-efekt"'+(P.efekt!==false?" checked":"")+'> Hafif modda hava efektleri</label><label>İsimlerin değişim saati<input type="time" id="kp-saat" value="'+vazifeDegisim()+'"></label><p class="kp-not">Akşam saati seçilirse o saatte ertesi günün isimleri gelir. Diğer ekranlara geçmesi için 💾 Kaydet’e basıp yayınlayın.</p>'+
     '<h3>Kutu başlıkları</h3>'+K.map(function(k,j){return '<label>'+(j+1)+'. kutu<input type="text" id="kp-b'+j+'" value="'+h((P.basliklar||{})[k]||k)+'"></label>'}).join("")+
-   '<h3>Diğer</h3><label><input type="checkbox" id="kp-vz"'+(P.vazifeEkrani?" checked":"")+'> İsimleri duyuru ekranında da göster (panel kapanınca uygulanır)</label><div class="kp-sira"><button id="kp-dayar">Duyuru ayarları</button><button id="kp-ekranda">Ekranın üstünde düzenle</button></div>';
+   '<h3>Diğer</h3><label><input type="checkbox" id="kp-vz"'+(P.vazifeEkrani?" checked":"")+'> İsimleri duyuru ekranında da göster (panel kapanınca uygulanır)</label><div class="kp-sira"><button id="kp-dayar">Yayın ve süre ayarları</button><button id="kp-ekranda">Ekranın üstünde düzenle</button></div>';
   basligi("ayar");
   q("kp-kucult").onclick=function(){q("b_minus").click()};q("kp-buyut").onclick=function(){q("b_plus").click()};q("kp-tam").onclick=function(){q("b_full").click()};
   q("kp-foto").onclick=function(){f.click();this.textContent=f.textContent};q("kp-hafif").onclick=function(){alanKaydet();t.click()};
