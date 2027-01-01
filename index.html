@@ -1957,7 +1957,7 @@ addEventListener("pagehide",function(){if(kayitT)saklaHemen()});
 </script>
 <script id="sheet-bag">(function(){
 /* Google E-Tablo -> pano. Tablodaki "GÜNÜN TARİHİ" (O3) hangi günse, isimler o güne yazılır. */
-var ID="128Q6s1W6K8O2QxCQfsdo2KoF4muErCh5lfQgje2aaGE",SAYFA="6. Devre",ANAHTAR="kervansaray-sheet",n=0;
+var ID="128Q6s1W6K8O2QxCQfsdo2KoF4muErCh5lfQgje2aaGE",SAYFA="6. Devre",ANAHTAR="kervansaray-sheet2",n=0;
 var P=window.PIN;if(!P)return;
 function durum(m){window.SHEET_DURUM=m;if(!/[?&]sheet/.test(location.search))return;
  var d=document.getElementById("sheet-durum")||document.body.appendChild(document.createElement("div"));
@@ -1975,14 +1975,14 @@ function isle(kayit){P.gorev=P.gorev||{};
  Object.keys(kayit).forEach(function(g){var h=P.gorev[g]=P.gorev[g]||{};for(var k in kayit[g])h[k]=kayit[g][k]});
  if(window.gunDegisti)gunDegisti()}
 function cek(){
- Promise.all([oku("J3:K32"),oku("O3:O3")]).then(function(r){
-  var t=r[0],tarih=/(\d{1,2})\.(\d{1,2})\.(\d{4})/.exec((r[1][0]||[])[0]||"");
+ Promise.all([oku("J3:K7"),oku("J15:K19"),oku("J27:K31"),oku("O3:O3")]).then(function(r){
+  var tarih=/(\d{1,2})\.(\d{1,2})\.(\d{4})/.exec((r[3][0]||[])[0]||"");
   if(!tarih)throw "O3 hücresinde tarih yok";
-  function huc(satir,sutun){var v=(t[satir-3]||[])[sutun]||"";return /^(#|—|-$|tarihsiz)/.test(v)?"":v}
+  function huc(satir,sutun){var b=satir<15?0:satir<27?1:2,v=(r[b][satir-[3,15,27][b]]||[])[sutun]||"";return /^(#|—|-$|tarihsiz)/.test(v)?"":v}
   if(!/mamlık/.test(huc(3,0))||!/Santralci/.test(huc(15,0)))throw "tablonun satırları kaymış";
   function liste(a){return a.filter(function(x){return x[0]}).map(function(x){return (x[1]||"")+x[0]})}
   var g=("0"+tarih[1]).slice(-2)+"."+("0"+tarih[2]).slice(-2)+"."+tarih[3],o={},y=[];
-  for(var i=27;i<=32;i++)y.push([huc(i,1)]);
+  for(var i=27;i<=31;i++)y.push([huc(i,1)]);
   var yeni={"İ":liste([[huc(3,1)],[huc(4,1),"(M) "],[huc(5,1),"(H) "]]),
    "S":liste([[huc(15,1),"(S) "],[huc(16,1),"(S) "],[huc(18,1),"(A) "],[huc(19,1),"(A) "]]),
    "Y":liste(y),"G.N.":liste([[huc(6,1)],[huc(7,1)]])};
